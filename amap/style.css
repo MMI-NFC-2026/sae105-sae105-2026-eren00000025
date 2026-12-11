@@ -1,0 +1,633 @@
+/* ==========================================================
+   Les Pieds dans la Terre — style simple
+   1. Variables   2. Base   3. Composants   4. Pages   5. Grand écran
+   ========================================================== */
+
+/* ---------- 1. Variables (couleurs nommées par rôle) ---------- */
+:root {
+  --fond: #fafbfc;
+  --fond-gris: #eef1f5;
+  --fond-sombre: #0f172a;
+
+  --texte: #0f172a;
+  --texte-gris: #475569;
+  --texte-clair: #f8fafc;
+
+  --accent: #3730a3;
+  --accent-fonce: #312e81;
+  --accent-vert: #0a7c8c;
+  --accent-doux: #e0e7ff;
+
+  --bordure: #d5dbe3;
+  --bordure-champ: #64748b;
+  --quadrillage: rgba(55, 48, 163, 0.1);
+
+  --police-titre: "Chivo Mono", monospace;
+  --police-texte: "Public Sans", sans-serif;
+}
+
+/* ---------- 2. Base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #cbd5e1; /* fond autour de la colonne mobile */
+}
+
+body {
+  max-width: 480px; /* largeur d'un téléphone, centrée sur grand écran */
+  margin: 0 auto;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, address {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-vert);
+  outline-offset: 2px;
+}
+
+/* Icônes */
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.icone {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icone--16 { width: 16px; height: 16px; }
+.icone--20 { width: 20px; height: 20px; }
+.icone--24 { width: 24px; height: 24px; }
+
+/* Lien caché qui apparaît au clavier */
+.lien-evitement {
+  position: absolute;
+  top: -100px;
+  left: 8px;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: var(--texte-clair);
+}
+.lien-evitement:focus {
+  top: 8px;
+}
+
+/* ---------- 3. Composants ---------- */
+
+/* Titres */
+.titre-section {
+  font-family: var(--police-titre);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.titre-moyen,
+.carte__titre,
+.etape__titre {
+  font-family: var(--police-titre);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.titre-moyen { font-size: 23px; }
+.carte__titre,
+.etape__titre { font-size: 19px; }
+.titre-liste { font-size: 16px; }
+
+/* Titre principal en dégradé */
+.accroche__titre,
+.entete-page__titre {
+  font-family: var(--police-titre);
+  font-size: 33px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--accent-fonce); /* texte lisible si le dégradé n'est pas appliqué */
+}
+
+/* Dégradé uniquement si le navigateur sait découper le fond en texte */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .accroche__titre,
+  .entete-page__titre {
+    background: linear-gradient(to right, var(--accent-fonce), var(--accent-vert));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+
+/* Piège d'accessibilité : en mode contraste élevé, le fond est supprimé
+   et le texte transparent deviendrait invisible. On rend la couleur du système. */
+@media (forced-colors: active) {
+  .accroche__titre,
+  .entete-page__titre {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+  }
+}
+
+/* Étiquette */
+.etiquette {
+  align-self: flex-start;
+  padding: 4px 12px;
+  background: var(--accent-doux);
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* Boutons */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bouton--plein {
+  background: var(--accent);
+  color: var(--texte-clair);
+}
+.bouton--plein:hover {
+  background: var(--accent-fonce);
+}
+.bouton--contour {
+  border-color: var(--texte);
+  color: var(--texte);
+}
+
+/* En-tête et menu */
+.en-tete {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--bordure);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.logo__nom {
+  font-family: var(--police-titre);
+  font-size: 19px;
+  font-weight: 600;
+}
+.en-tete__menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--texte);
+  cursor: pointer;
+}
+.menu {
+  position: fixed;
+  inset: 64px auto auto 50%; /* haut, droite, bas, gauche : pas d'étirement vers le bas */
+  transform: translateX(-50%); /* centré dans la colonne mobile */
+  width: min(100%, 480px);
+  margin: 0;
+  padding: 8px 20px 16px;
+  background: var(--fond);
+  border: 0;
+  border-bottom: 1px solid var(--bordure);
+  color: var(--texte);
+}
+.menu__liste a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.menu__liste a[aria-current="page"] {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* Carte producteur */
+.cartes {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.carte {
+  background: var(--fond);
+  border: 1px solid var(--bordure);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.carte__image {
+  width: 100%;
+  height: 176px;
+  object-fit: cover;
+}
+.carte__contenu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 20px;
+}
+.carte__titre a {
+  text-decoration: none;
+}
+.info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texte-gris);
+  font-size: 14px;
+}
+
+/* Formulaires */
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.champ label,
+.recherche label {
+  font-weight: 700;
+}
+.champ__aide {
+  color: var(--texte-gris);
+  font-size: 14px;
+}
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="search"],
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  background: #fff;
+  border: 2px solid var(--bordure-champ);
+  border-radius: 4px;
+  color: var(--texte);
+  font: inherit;
+}
+textarea {
+  min-height: 132px;
+}
+.consentement {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+}
+.consentement input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+/* ---------- 4. Pages ---------- */
+
+/* Accueil : sections pleine largeur */
+.accroche,
+.producteurs,
+.fonctionnement,
+.temoignage,
+.adhesion {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px 20px;
+}
+.accroche {
+  background-color: var(--fond);
+  background-image:
+    repeating-linear-gradient(0deg, var(--quadrillage) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, var(--quadrillage) 0 1px, transparent 1px 32px);
+}
+.accroche__texte {
+  color: var(--texte-gris);
+  font-size: 19px;
+}
+.accroche__image {
+  width: 100%;
+  height: 208px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.producteurs {
+  gap: 20px;
+  background: var(--fond-gris);
+}
+.fonctionnement,
+.etapes {
+  gap: 20px;
+}
+.etapes {
+  display: flex;
+  flex-direction: column;
+}
+.etape {
+  display: flex;
+  gap: 16px;
+}
+.etape__numero {
+  width: 32px;
+  color: var(--accent);
+  font-family: var(--police-titre);
+  font-size: 28px;
+  font-weight: 800;
+}
+.etape p {
+  color: var(--texte-gris);
+}
+.temoignage {
+  background: var(--fond-sombre);
+  color: var(--texte-clair);
+}
+.temoignage__citation {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.temoignage__citation p {
+  font-family: var(--police-titre);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.temoignage__citation footer {
+  color: var(--accent-doux);
+  font-weight: 700;
+}
+
+/* Pages intérieures */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 16px 20px 48px;
+}
+.fil-ariane ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--texte-gris);
+  font-size: 14px;
+}
+.fil-ariane li + li::before {
+  content: "/ ";
+}
+.entete-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0;
+  background-image:
+    repeating-linear-gradient(0deg, var(--quadrillage) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, var(--quadrillage) 0 1px, transparent 1px 32px);
+}
+.entete-page__chapeau {
+  color: var(--texte-gris);
+  font-size: 19px;
+}
+.bloc {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.bloc--serre {
+  gap: 8px;
+}
+
+.figure img {
+  width: 100%;
+  height: 208px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.figure figcaption,
+.video figcaption {
+  margin-top: 8px;
+  color: var(--texte-gris);
+  font-size: 14px;
+}
+.video video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--fond-sombre);
+}
+.video figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.infos-pratiques {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: var(--fond-gris);
+  border-radius: 4px;
+}
+.infos-pratiques dt {
+  color: var(--texte-gris);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.infos-pratiques dd {
+  font-weight: 700;
+}
+
+.liste-coches {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.liste-coches li {
+  display: flex;
+  gap: 12px;
+}
+.liste-coches .icone {
+  color: var(--accent);
+}
+
+.galerie {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.galerie img {
+  width: 100%;
+  height: 152px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.citation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  background: var(--fond-gris);
+  border-left: 4px solid var(--accent);
+}
+.citation p {
+  font-family: var(--police-titre);
+  font-size: 19px;
+  font-weight: 600;
+}
+.citation footer {
+  color: var(--texte-gris);
+  font-size: 14px;
+}
+
+.equipe {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.membre__nom {
+  font-weight: 700;
+}
+.membre__role {
+  color: var(--texte-gris);
+  font-size: 14px;
+}
+.logos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.logos img {
+  width: 100%;
+  height: 72px;
+  object-fit: contain;
+  padding: 8px;
+  background: var(--fond-gris);
+}
+
+.filtres,
+.formulaire,
+.recherche {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.filtres {
+  padding: 16px;
+  background: var(--fond-gris);
+  border-radius: 4px;
+}
+.filtres__titre {
+  font-size: 16px;
+}
+.recherche__ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.coordonnees {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.coordonnees li {
+  display: flex;
+  gap: 8px;
+}
+.coordonnees .icone {
+  margin-top: 4px;
+  color: var(--accent);
+}
+.plan {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+/* Pied de page */
+.pied {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 32px 20px 24px;
+  background: var(--fond-sombre);
+  color: var(--texte-clair);
+}
+.logo--pied .logo__nom {
+  font-size: 23px;
+}
+.pied__adresse {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-style: normal;
+}
+.pied__contact,
+.pied__nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pied__contact li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pied__nav {
+  padding-top: 20px;
+  border-top: 1px solid rgba(245, 237, 227, 0.2);
+}
+.pied a {
+  text-decoration: none;
+}
+.pied__copyright {
+  color: var(--accent-doux);
+  font-size: 14px;
+}
